@@ -1,8 +1,8 @@
 # labcibe-home
 
-Public marketing home for **LabCIBE-UNA** (Laboratorio de I+D+i en Ciberseguridad, Universidad Nacional de Costa Rica). It presents the lab and its fraud-reporting initiative, and redirects users that want to file a report to the `labcibe-reports-fe` application.
+Public marketing home for **LabCIBE-UNA** (Laboratorio de I+D+i en Ciberseguridad, Universidad Nacional de Costa Rica). It presents the lab and includes a functional public fraud-reporting module.
 
-The visual language (palette, typography, components) mirrors `labcibe-reports-fe` so the two apps feel like one product.
+The `/reportar-estafa` route sends fraud reports to the .NET API, and `/reportes` lists the persisted records from PostgreSQL/Supabase.
 
 ## Stack
 
@@ -26,13 +26,17 @@ Copy `.env.example` to `.env` and adjust as needed:
 
 | Variable           | Description                                                                                  | Default                                   |
 | ------------------ | -------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `VITE_REPORTS_URL` | URL the "Reportar fraude" CTAs redirect to (the `/reportar-estafa` route of `labcibe-reports-fe`). | `/reportar-estafa`                        |
+| `VITE_REPORTS_URL` | URL the "Reportar fraude" CTAs redirect to.                                                  | `/reportar-estafa`                        |
+| `VITE_API_URL`     | Public base URL of the .NET fraud report API.                                                | `https://localhost:7000`                  |
 
-Example for local development against a `labcibe-reports-fe` dev server on port 5174:
+Example for local development:
 
 ```
-VITE_REPORTS_URL=http://localhost:5174/reportar-estafa
+VITE_REPORTS_URL=/reportar-estafa
+VITE_API_URL=https://localhost:7000
 ```
+
+In Netlify, configure `VITE_API_URL` with the public URL of the deployed backend.
 
 ## Scripts
 
@@ -57,9 +61,13 @@ src/
     utils.ts              cn() class merger
   pages/
     Landing.tsx           Single-page composition of all landing sections
+    ReportFraud.tsx       Public fraud report form
+    ReportsList.tsx       List of reports from the API
     NotFound.tsx          404 fallback
   App.tsx                 RouterProvider mount
-  router.tsx              Routes (/, *)
+  router.tsx              Routes (/, /reportar-estafa, /reportes, *)
+  services/
+    fraudApi.ts           API client for GET/POST /api/fraud
   index.css               Tailwind v4 entry + theme tokens
 public/
   Logo/                   UNA + social media icons
